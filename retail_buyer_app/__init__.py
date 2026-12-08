@@ -27,16 +27,22 @@ def create_app(test_config=None):
         static_url_path='/static',
     )
     is_vercel = _is_vercel(app)
-    is_deployed = is_vercel or any(
+    is_render = any(
         os.environ.get(name)
         for name in ('RENDER', 'RENDER_EXTERNAL_URL')
     )
+    is_deployed = is_vercel or is_render
     upload_limit = 4 * 1024 * 1024 if is_vercel else 16 * 1024 * 1024
     secret_key = os.environ.get('SECRET_KEY')
-    if is_deployed and not secret_key and not test_config:
+    if is_vercel and not secret_key and not test_config:
         raise RuntimeError(
-            'SECRET_KEY is required for deployment. '
-            'Add it to the hosting provider environment variables.'
+            'SECRET_KEY is required when deploying to Vercel. '
+            'Add it to the Vercel project environment variables.'
+        )
+    if is_render and not secret_key:
+        app.logger.warning(
+            'SECRET_KEY is not set on Render; using a temporary process key. '
+            'Set SECRET_KEY in the service environment to preserve sessions across restarts.'
         )
     app.config.from_mapping(
         SECRET_KEY=secret_key or secrets.token_hex(32),

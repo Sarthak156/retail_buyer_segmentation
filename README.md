@@ -77,7 +77,7 @@ Vercel deployments use a 4 MB upload limit and ephemeral `/tmp` workspaces. Resu
 
 ## Render deployment
 
-The repository includes [`render.yaml`](render.yaml) for a Render Blueprint deployment. It installs dependencies, generates a `SECRET_KEY`, runs Gunicorn against `run:app` on Render's `$PORT`, and checks `/healthz`.
+The repository includes [`render.yaml`](render.yaml) for a Render Blueprint deployment. It installs dependencies, generates a `SECRET_KEY`, runs Gunicorn against `run:app` on Render's `$PORT`, and checks `/healthz`. If an existing Render service has no `SECRET_KEY`, the app starts with a temporary process key and logs a warning; add a stable secret in the service environment to preserve sessions across restarts.
 
 For an existing Render Web Service, set **Build Command** to `pip install -r requirements.txt` and **Start Command** to:
 

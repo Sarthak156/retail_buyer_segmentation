@@ -19,7 +19,7 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 | Routes | home/about/health, upload page workflow, CSRF and extension rejection |
 | Exports | customer labels, cluster summary and quality CSV endpoints |
 | Isolation | a separate browser session cannot view prior session results |
-| Deployment config | Vercel temporary storage, Render secret/cookie config, upload limit and oversized-upload message |
+| Deployment config | Vercel secret/temp storage, Render fallback secret/cookie config, upload limit and oversized-upload message |
 | Entrypoints/assets | Render `app.py` startup, Vercel API import and `/static` assets |
 
 ## Test cases
@@ -42,4 +42,4 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 
 ## Execution status
 
-Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **14 passed**. The suite uses the project virtual environment and dependencies from `requirements.txt`. It covers strict CSV validation, both deployment entrypoints, Vercel temporary storage, Render secret/cookie settings, static assets, upload-limit messaging, CSRF, route workflow, exports and session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Render/Vercel deployments before production use.
+Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **15 passed**. The suite uses the project virtual environment and dependencies from `requirements.txt`. It covers strict CSV validation, both deployment entrypoints, Vercel secret/temp storage, Render fallback secret/cookie settings, static assets, upload-limit messaging, CSRF, route workflow, exports and session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Render/Vercel deployments before production use.

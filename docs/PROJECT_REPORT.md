@@ -286,7 +286,7 @@ CSV validation and quality reporting live in `data_loader.py`. `clustering.py` c
 
 ## 6.3 Session handling and security
 
-Each browser session receives a random workspace ID held in Flask's signed session. Locally, uploaded bytes are stored under that ID in `instance/workspaces`; on Vercel, the app uses an ephemeral `/tmp` directory. Mutable per-user datasets are not module globals. Original filenames are not storage paths. A new upload deletes prior result artifacts. Configuration requires an environment-provided `SECRET_KEY` on Vercel and generates a process-local key only for local/test use. The application does not implement auto-expiry, authentication, malware scanning, shared serverless persistence, or production-grade deployment hardening.
+Each browser session receives a random workspace ID held in Flask's signed session. Locally and on Render, uploaded bytes are stored under that ID in the app workspace; on Vercel, the app uses an ephemeral `/tmp` directory. Mutable per-user datasets are not module globals. Original filenames are not storage paths. A new upload deletes prior result artifacts. Vercel requires an environment-provided `SECRET_KEY`; Render uses one when configured, otherwise it logs a warning and generates a process-local key, which invalidates sessions on restart. The application does not implement auto-expiry, authentication, malware scanning, shared serverless persistence, or production-grade deployment hardening.
 
 ## 6.4 Dashboard and exports
 

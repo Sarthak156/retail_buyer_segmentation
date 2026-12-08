@@ -56,15 +56,19 @@ def test_vercel_configuration_uses_writable_temp_storage(monkeypatch):
     assert app.config['SESSION_COOKIE_SECURE'] is True
     assert b'Maximum 4 MB' in app.test_client().get('/upload').data
 
-def test_render_requires_secret_and_uses_secure_session_cookie(monkeypatch):
+def test_render_without_secret_generates_key_and_uses_secure_cookie(monkeypatch, caplog):
     monkeypatch.setenv('RENDER', 'true')
     monkeypatch.delenv('SECRET_KEY', raising=False)
-    with pytest.raises(RuntimeError, match='SECRET_KEY is required'):
-        create_app()
-
-    monkeypatch.setenv('SECRET_KEY', 'render-deployment-test-secret')
-    app = create_app({'TESTING': True})
+    app = create_app()
+    assert len(app.config['SECRET_KEY']) == 64
     assert app.config['SESSION_COOKIE_SECURE'] is True
+    assert 'temporary process key' in caplog.text
+
+def test_vercel_requires_configured_secret(monkeypatch):
+    monkeypatch.setenv('VERCEL_ENV', 'production')
+    monkeypatch.delenv('SECRET_KEY', raising=False)
+    with pytest.raises(RuntimeError, match='SECRET_KEY is required when deploying to Vercel'):
+        create_app()
 
 def test_oversize_upload_message_uses_configured_limit(client):
     response = client.post(
