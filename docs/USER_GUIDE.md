@@ -39,3 +39,7 @@ Data is held in a session-specific subdirectory of `instance/workspaces` and is 
 ## Vercel deployment
 
 Add `SECRET_KEY` to the Vercel project environment variables, then deploy from the repository root. The app exposes `/healthz` for a basic deployment check. Vercel uploads are limited to 4 MB and workspace files are stored in ephemeral `/tmp` storage, so results are not durable across cold starts or isolated instances. Use shared object/database storage before storing real or sensitive customer datasets online.
+
+## Render deployment
+
+The repository's `render.yaml` defines a Web Service using Gunicorn and `/healthz` for health checks. For an existing Render service, set the build command to `pip install -r requirements.txt` and the start command to `gunicorn run:app --bind 0.0.0.0:$PORT`. Do not use `python app.py`: no root `app.py` exists. Set a strong `SECRET_KEY` in Render's environment settings. Render's local filesystem is temporary unless a persistent disk is configured.

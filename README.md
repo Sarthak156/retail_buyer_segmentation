@@ -49,7 +49,7 @@ $env:SECRET_KEY = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
 python run.py
 ```
 
-If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again. Local URL: **http://127.0.0.1:5000**. Stop with Ctrl+C. `run.py` binds to loopback for local use; for LAN access, set `FLASK_HOST=0.0.0.0`, use a strong secret, firewall controls, and HTTPS through a proper server. Do not use Flask debug mode outside local development.
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again. Local URL: **http://127.0.0.1:5000**. Stop with Ctrl+C. `run.py` binds to loopback locally and uses `0.0.0.0` when a deployment `PORT` is set. Do not use Flask debug mode outside local development.
 
 Run tests:
 
@@ -72,6 +72,18 @@ python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
 Vercel deployments use a 4 MB upload limit and ephemeral `/tmp` workspaces. Results may disappear after a serverless cold start or between isolated instances because this project has no database or object storage. Do not treat the hosted version as durable storage or upload sensitive customer data. For persistent/multi-instance use, replace the workspace implementation with a shared object store and session/result persistence.
+
+## Render deployment
+
+The repository includes [`render.yaml`](render.yaml) for a Render Blueprint deployment. It installs dependencies, generates a `SECRET_KEY`, runs Gunicorn against `run:app` on Render's `$PORT`, and checks `/healthz`.
+
+For an existing Render Web Service, set **Build Command** to `pip install -r requirements.txt` and **Start Command** to:
+
+```text
+gunicorn run:app --bind 0.0.0.0:$PORT
+```
+
+The previous `python app.py` command fails because this repository does not contain a root `app.py`; the local runner is `run.py`. Render's filesystem is ephemeral unless a persistent disk is configured, so uploaded workspaces should be treated as temporary.
 
 ## CSV input
 
