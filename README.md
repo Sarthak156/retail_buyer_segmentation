@@ -62,7 +62,7 @@ python -m pytest -q
 1. Push the repository to GitHub, GitLab, or Bitbucket.
 2. Import it in Vercel and keep the project root set to this repository.
 3. Add `SECRET_KEY` in Vercel **Project Settings → Environment Variables** with a strong, stable random value.
-4. Deploy. The API entrypoint is [`api/index.py`](api/index.py), and [`vercel.json`](vercel.json) routes requests to it.
+4. Deploy. [`pyproject.toml`](pyproject.toml) explicitly sets Vercel's Flask entrypoint to [`api/index.py`](api/index.py), avoiding a naming collision with the `app/` package.
 5. Verify `https://<your-project>.vercel.app/healthz` returns `{"status":"ok"}`.
 
 Generate a secret locally, for example:
