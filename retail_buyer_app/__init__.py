@@ -2,10 +2,10 @@ import os
 import secrets
 import tempfile
 from flask import Flask, session
-from app.routes.main import main_bp
-from app.routes.upload import upload_bp
-from app.routes.analysis import analysis_bp
-from app.routes.exports import exports_bp
+from retail_buyer_app.routes.main import main_bp
+from retail_buyer_app.routes.upload import upload_bp
+from retail_buyer_app.routes.analysis import analysis_bp
+from retail_buyer_app.routes.exports import exports_bp
 
 
 def _is_vercel(app):
@@ -17,21 +17,33 @@ def _is_vercel(app):
 
 
 def create_app(test_config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    static_folder = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), '..', 'public', 'static')
+    )
+    app = Flask(
+        __name__,
+        instance_relative_config=True,
+        static_folder=static_folder,
+        static_url_path='/static',
+    )
     is_vercel = _is_vercel(app)
+    is_deployed = is_vercel or any(
+        os.environ.get(name)
+        for name in ('RENDER', 'RENDER_EXTERNAL_URL')
+    )
     upload_limit = 4 * 1024 * 1024 if is_vercel else 16 * 1024 * 1024
     secret_key = os.environ.get('SECRET_KEY')
-    if is_vercel and not secret_key and not test_config:
+    if is_deployed and not secret_key and not test_config:
         raise RuntimeError(
-            'SECRET_KEY is required when deploying to Vercel. '
-            'Add it to the Vercel project environment variables.'
+            'SECRET_KEY is required for deployment. '
+            'Add it to the hosting provider environment variables.'
         )
     app.config.from_mapping(
         SECRET_KEY=secret_key or secrets.token_hex(32),
         MAX_CONTENT_LENGTH=upload_limit,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        SESSION_COOKIE_SECURE=is_vercel,
+        SESSION_COOKIE_SECURE=is_deployed,
         UPLOAD_FOLDER=(
             os.path.join(tempfile.gettempdir(), 'retail-buyer-segmentation', 'workspaces')
             if is_vercel

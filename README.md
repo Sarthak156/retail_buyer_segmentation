@@ -21,17 +21,19 @@ Retail teams may have many customer records but no simple way to explore behavio
 
 Python 3.10+ · Flask · Pandas · NumPy · scikit-learn · Plotly.js charts · Jinja2 · pytest.
 
-`app/__init__.py` creates the Flask app. `routes/` handles page and form requests; `services/data_loader.py` validates and summarizes CSVs; `services/clustering.py` owns preprocessing, K-Means, diagnostics and profile evidence; `utils/session_store.py` scopes temporary files to a random browser-session workspace. Templates and CSS/JS are in `app/templates` and `app/static`. Locally, user files are stored under `instance/workspaces/<random-id>/`; on Vercel, they use the ephemeral `/tmp` filesystem. There is no database.
+`retail_buyer_app/__init__.py` creates the Flask app. `routes/` handles page and form requests; `services/data_loader.py` validates and summarizes CSVs; `services/clustering.py` owns preprocessing, K-Means, diagnostics and profile evidence; `utils/session_store.py` scopes temporary files to a random browser-session workspace. Templates are in `retail_buyer_app/templates`; assets are under `public/static` so Vercel can serve them directly. Locally, user files are stored under `instance/workspaces/<random-id>/`; on Vercel, they use the ephemeral `/tmp` filesystem. There is no database.
 
 ### Folder structure
 
 ```text
-app/              Flask factory, routes, processing services, templates, assets
+retail_buyer_app/ Flask package, routes, processing services and templates
+public/static/     CSS, JavaScript and downloadable synthetic sample CSV
 instance/         local temporary session workspaces (ignored)
 docs/             academic report, methods, algorithms, user guide, testing, viva
 sample_data/      clearly identified synthetic example CSV
 tests/            pytest checks
-run.py            local entry point
+app.py            Render-compatible Flask entry point
+run.py            local development entry point
 api/index.py      Vercel Python entry point
 requirements.txt  dependencies
 ```
@@ -62,7 +64,7 @@ python -m pytest -q
 1. Push the repository to GitHub, GitLab, or Bitbucket.
 2. Import it in Vercel and keep the project root set to this repository.
 3. Add `SECRET_KEY` in Vercel **Project Settings → Environment Variables** with a strong, stable random value.
-4. Deploy. [`pyproject.toml`](pyproject.toml) explicitly sets Vercel's Flask entrypoint to [`api/index.py`](api/index.py), avoiding a naming collision with the `app/` package.
+4. Deploy. [`pyproject.toml`](pyproject.toml) explicitly sets Vercel's Flask entrypoint to [`api/index.py`](api/index.py). The Flask code lives in `retail_buyer_app/` so it cannot collide with Render's `app.py` entrypoint.
 5. Verify `https://<your-project>.vercel.app/healthz` returns `{"status":"ok"}`.
 
 Generate a secret locally, for example:
@@ -83,7 +85,7 @@ For an existing Render Web Service, set **Build Command** to `pip install -r req
 gunicorn run:app --bind 0.0.0.0:$PORT
 ```
 
-The previous `python app.py` command fails because this repository does not contain a root `app.py`; the local runner is `run.py`. Render's filesystem is ephemeral unless a persistent disk is configured, so uploaded workspaces should be treated as temporary.
+The repository also includes a root [`app.py`](app.py) compatibility entrypoint for services that already use `python app.py`. Prefer the Gunicorn command above for production. Render's filesystem is ephemeral unless a persistent disk is configured, so uploaded workspaces should be treated as temporary.
 
 ## CSV input
 

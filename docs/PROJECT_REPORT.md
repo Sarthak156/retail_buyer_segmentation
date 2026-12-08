@@ -152,14 +152,15 @@ The browser sends form requests to Flask routes. Upload route validates bytes th
 
 ## 4.2 Modules
 
-- `app/__init__.py`: application factory, configuration, blueprints, request session setup and 413 handler.
-- `app/routes/main.py`: home and about/methodology pages.
-- `app/routes/upload.py`: upload, validation and preview.
-- `app/routes/analysis.py`: EDA, feature/K form and segmentation/dashboard.
-- `app/routes/exports.py`: session-bound CSV downloads.
-- `app/services/data_loader.py`: CSV parsing, data quality and candidate feature checks.
-- `app/services/clustering.py`: feature validation, imputation, scaling, K-Means, silhouette/inertia, PCA and profiles.
-- `app/utils/session_store.py`: workspace paths, JSON state and CSRF comparison.
+- `retail_buyer_app/__init__.py`: application factory, configuration, blueprints, request session setup and 413 handler.
+- `retail_buyer_app/routes/main.py`: home and about/methodology pages.
+- `retail_buyer_app/routes/upload.py`: upload, validation and preview.
+- `retail_buyer_app/routes/analysis.py`: EDA, feature/K form and segmentation/dashboard.
+- `retail_buyer_app/routes/exports.py`: session-bound CSV downloads.
+- `retail_buyer_app/services/data_loader.py`: CSV parsing, data quality and candidate feature checks.
+- `retail_buyer_app/services/clustering.py`: feature validation, imputation, scaling, K-Means, silhouette/inertia, PCA and profiles.
+- `public/static/`: CSS, JavaScript and sample CSV assets, served by Vercel's static file layer and Flask on Render.
+- `retail_buyer_app/utils/session_store.py`: workspace paths, JSON state and CSRF comparison.
 
 ## 4.3 Data flow diagram
 
@@ -314,7 +315,7 @@ Pytest tests cover service validation, data quality, clustering invariants, rout
 | T07 | CSV exports | Current session CSVs returned | Customer, summary and quality endpoints checked | Passed in suite |
 | T08 | Separate session | No cross-session result access | Second client redirected without access to result | Passed in suite |
 
-The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **11 passed**. Dependencies were installed from the project's requirements file. It includes CSV validation, health-route, Vercel temporary-storage configuration, upload-limit messaging, clustering, route, export, CSRF and session-isolation checks. Re-run on the target Windows environment and attach its output before final submission.
+The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **14 passed**. Dependencies were installed from the project's requirements file. It includes CSV validation, health-route, Render and Vercel entrypoint/configuration, static asset, clustering, route, export, CSRF and session-isolation checks. Re-run on the target deployment before final submission.
 
 ## 7.3 Results and screenshots
 

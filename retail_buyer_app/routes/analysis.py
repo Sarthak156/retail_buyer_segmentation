@@ -1,10 +1,10 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 import json
 import pandas as pd
-from app.services.clustering import run_clustering, AnalysisError
-from app.services.data_loader import quality_report
-from app.services.eda import build_eda
-from app.utils.session_store import data_path, load_state, save_state, result_path, summary_path, workspace, require_csrf
+from retail_buyer_app.services.clustering import run_clustering, AnalysisError
+from retail_buyer_app.services.data_loader import quality_report
+from retail_buyer_app.services.eda import build_eda
+from retail_buyer_app.utils.session_store import data_path, load_state, save_state, result_path, summary_path, workspace, require_csrf
 analysis_bp = Blueprint('analysis', __name__)
 
 @analysis_bp.get('/analysis')

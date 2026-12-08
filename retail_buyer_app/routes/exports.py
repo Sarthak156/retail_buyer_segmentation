@@ -1,5 +1,5 @@
 from flask import Blueprint, abort, send_file
-from app.utils.session_store import load_state, result_path, summary_path, workspace
+from retail_buyer_app.utils.session_store import load_state, result_path, summary_path, workspace
 exports_bp = Blueprint('exports', __name__)
 
 @exports_bp.get('/export/<kind>')

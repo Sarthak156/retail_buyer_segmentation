@@ -42,4 +42,4 @@ Add `SECRET_KEY` to the Vercel project environment variables, then deploy from t
 
 ## Render deployment
 
-The repository's `render.yaml` defines a Web Service using Gunicorn and `/healthz` for health checks. For an existing Render service, set the build command to `pip install -r requirements.txt` and the start command to `gunicorn run:app --bind 0.0.0.0:$PORT`. Do not use `python app.py`: no root `app.py` exists. Set a strong `SECRET_KEY` in Render's environment settings. Render's local filesystem is temporary unless a persistent disk is configured.
+The repository's `render.yaml` defines a Web Service using Gunicorn and `/healthz` for health checks. For an existing Render service, set the build command to `pip install -r requirements.txt` and the start command to `gunicorn run:app --bind 0.0.0.0:$PORT`. A root `app.py` compatibility entrypoint is also provided for existing services configured to run `python app.py`. Set a strong `SECRET_KEY` in Render's environment settings. Render's local filesystem is temporary unless a persistent disk is configured.

@@ -19,7 +19,8 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 | Routes | home/about/health, upload page workflow, CSRF and extension rejection |
 | Exports | customer labels, cluster summary and quality CSV endpoints |
 | Isolation | a separate browser session cannot view prior session results |
-| Deployment config | Vercel temporary storage, upload limit, secure-cookie settings and oversized-upload message |
+| Deployment config | Vercel temporary storage, Render secret/cookie config, upload limit and oversized-upload message |
+| Entrypoints/assets | Render `app.py` startup, Vercel API import and `/static` assets |
 
 ## Test cases
 
@@ -35,7 +36,10 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 | T08 | unsupported extension / invalid CSRF | upload rejected with message |
 | T09 | successful route analysis | dashboard and three CSV export routes return successfully |
 | T10 | second client session | no access to first session result |
+| T11 | Render root entrypoint | `app.py` exposes a Flask app and health endpoint |
+| T12 | CSS, JavaScript and sample CSV | all static asset routes return successfully |
+| T13 | Render environment without `SECRET_KEY` | app startup fails with explicit configuration guidance |
 
 ## Execution status
 
-Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **11 passed**. The suite uses the project virtual environment and dependencies from `requirements.txt`. It covers a strict malformed-row parser, Vercel temporary storage settings, upload-limit messaging, CSRF rejection, route workflow, exports and separate-session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Windows/Python environment before submission.
+Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **14 passed**. The suite uses the project virtual environment and dependencies from `requirements.txt`. It covers strict CSV validation, both deployment entrypoints, Vercel temporary storage, Render secret/cookie settings, static assets, upload-limit messaging, CSRF, route workflow, exports and session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Render/Vercel deployments before production use.

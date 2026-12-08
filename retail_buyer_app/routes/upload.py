@@ -1,13 +1,14 @@
 from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 import pandas as pd
-from app.services.data_loader import read_csv_bytes, quality_report, DataValidationError
-from app.utils.session_store import data_path, load_state, save_state, require_csrf
+from retail_buyer_app.services.data_loader import read_csv_bytes, quality_report, DataValidationError
+from retail_buyer_app.utils.session_store import data_path, load_state, save_state, require_csrf
 upload_bp = Blueprint('upload', __name__)
 
 @upload_bp.route('/upload', methods=['GET','POST'])
 def upload():
     if request.method == 'GET':
-        return render_template('upload.html')
+        limit_mb = current_app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+        return render_template('upload.html', max_upload_mb=limit_mb)
     if not require_csrf(request):
         flash('Security token expired. Refresh the page and try again.', 'error')
         return redirect(url_for('upload.upload'))

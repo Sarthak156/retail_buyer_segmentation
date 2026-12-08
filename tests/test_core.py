@@ -4,10 +4,10 @@ import tempfile
 from types import SimpleNamespace
 import pandas as pd
 import pytest
-from app import create_app
-from app import _is_vercel
-from app.services.data_loader import read_csv_bytes, quality_report, DataValidationError
-from app.services.clustering import run_clustering, AnalysisError
+from app import app as render_app
+from retail_buyer_app import create_app, _is_vercel
+from retail_buyer_app.services.data_loader import read_csv_bytes, quality_report, DataValidationError
+from retail_buyer_app.services.clustering import run_clustering, AnalysisError
 
 @pytest.fixture
 def app(tmp_path):
@@ -31,6 +31,16 @@ def test_health_route(client):
     assert client.get('/healthz').status_code == 200
     assert client.get('/healthz').get_json() == {'status': 'ok'}
 
+def test_root_render_entrypoint(client):
+    response = render_app.test_client().get('/healthz')
+    assert response.status_code == 200
+    assert response.get_json() == {'status': 'ok'}
+
+def test_static_assets_are_served(client):
+    assert client.get('/static/css/style.css').status_code == 200
+    assert client.get('/static/js/app.js').status_code == 200
+    assert client.get('/static/sample_customers.csv').status_code == 200
+
 def test_vercel_configuration_uses_writable_temp_storage(monkeypatch):
     monkeypatch.delenv('VERCEL', raising=False)
     monkeypatch.delenv('VERCEL_ENV', raising=False)
@@ -43,6 +53,17 @@ def test_vercel_configuration_uses_writable_temp_storage(monkeypatch):
         tempfile.gettempdir(), 'retail-buyer-segmentation', 'workspaces'
     )
     assert app.config['MAX_CONTENT_LENGTH'] == 4 * 1024 * 1024
+    assert app.config['SESSION_COOKIE_SECURE'] is True
+    assert b'Maximum 4 MB' in app.test_client().get('/upload').data
+
+def test_render_requires_secret_and_uses_secure_session_cookie(monkeypatch):
+    monkeypatch.setenv('RENDER', 'true')
+    monkeypatch.delenv('SECRET_KEY', raising=False)
+    with pytest.raises(RuntimeError, match='SECRET_KEY is required'):
+        create_app()
+
+    monkeypatch.setenv('SECRET_KEY', 'render-deployment-test-secret')
+    app = create_app({'TESTING': True})
     assert app.config['SESSION_COOKIE_SECURE'] is True
 
 def test_oversize_upload_message_uses_configured_limit(client):
