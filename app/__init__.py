@@ -8,9 +8,17 @@ from app.routes.analysis import analysis_bp
 from app.routes.exports import exports_bp
 
 
+def _is_vercel(app):
+    root_path = app.root_path.replace('\\', '/')
+    return any(
+        os.environ.get(name)
+        for name in ('VERCEL', 'VERCEL_ENV', 'VERCEL_URL')
+    ) or root_path == '/var/task' or root_path.startswith('/var/task/')
+
+
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
-    is_vercel = bool(os.environ.get('VERCEL'))
+    is_vercel = _is_vercel(app)
     upload_limit = 4 * 1024 * 1024 if is_vercel else 16 * 1024 * 1024
     secret_key = os.environ.get('SECRET_KEY')
     if is_vercel and not secret_key and not test_config:
@@ -34,7 +42,8 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
-    os.makedirs(app.instance_path, exist_ok=True)
+    if not is_vercel:
+        os.makedirs(app.instance_path, exist_ok=True)
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
     app.register_blueprint(main_bp)
     app.register_blueprint(upload_bp)
@@ -55,6 +64,11 @@ def create_app(test_config=None):
     @app.errorhandler(413)
     def too_large(_error):
         from flask import render_template
-        return render_template('error.html', title='File too large', message='Please upload a CSV smaller than 16 MB.'), 413
+        limit_mb = app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+        return render_template(
+            'error.html',
+            title='File too large',
+            message=f'Please upload a CSV no larger than {limit_mb} MB.',
+        ), 413
 
     return app

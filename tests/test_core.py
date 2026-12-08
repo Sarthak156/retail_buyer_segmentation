@@ -1,7 +1,11 @@
 import io
+import os
+import tempfile
+from types import SimpleNamespace
 import pandas as pd
 import pytest
 from app import create_app
+from app import _is_vercel
 from app.services.data_loader import read_csv_bytes, quality_report, DataValidationError
 from app.services.clustering import run_clustering, AnalysisError
 
@@ -26,6 +30,29 @@ def test_empty_and_malformed_csv_rejection():
 def test_health_route(client):
     assert client.get('/healthz').status_code == 200
     assert client.get('/healthz').get_json() == {'status': 'ok'}
+
+def test_vercel_configuration_uses_writable_temp_storage(monkeypatch):
+    monkeypatch.delenv('VERCEL', raising=False)
+    monkeypatch.delenv('VERCEL_ENV', raising=False)
+    monkeypatch.delenv('VERCEL_URL', raising=False)
+    monkeypatch.setenv('SECRET_KEY', 'deployment-test-secret')
+    assert _is_vercel(SimpleNamespace(root_path='/var/task/app')) is True
+    monkeypatch.setenv('VERCEL_ENV', 'production')
+    app = create_app({'TESTING': True})
+    assert app.config['UPLOAD_FOLDER'] == os.path.join(
+        tempfile.gettempdir(), 'retail-buyer-segmentation', 'workspaces'
+    )
+    assert app.config['MAX_CONTENT_LENGTH'] == 4 * 1024 * 1024
+    assert app.config['SESSION_COOKIE_SECURE'] is True
+
+def test_oversize_upload_message_uses_configured_limit(client):
+    response = client.post(
+        '/upload',
+        data={'dataset': (io.BytesIO(b'x' * (1024 * 1024 + 1)), 'large.csv')},
+        content_type='multipart/form-data',
+    )
+    assert response.status_code == 413
+    assert b'1 MB' in response.data
 
 def test_constant_and_categorical_detection():
     q=quality_report(pd.DataFrame({'constant':[1,1,1], 'kind':['a','b','c'], 'numtext':['1','2','3']}))

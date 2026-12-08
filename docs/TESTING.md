@@ -19,6 +19,7 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 | Routes | home/about/health, upload page workflow, CSRF and extension rejection |
 | Exports | customer labels, cluster summary and quality CSV endpoints |
 | Isolation | a separate browser session cannot view prior session results |
+| Deployment config | Vercel temporary storage, upload limit, secure-cookie settings and oversized-upload message |
 
 ## Test cases
 
@@ -37,4 +38,4 @@ Tests use temporary Flask workspace directories and generated in-memory CSVs. Th
 
 ## Execution status
 
-Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **9 passed** after adding the health endpoint and all-null CSV validation checks. The suite uses the project virtual environment and dependencies from `requirements.txt`. Test runs also cover a strict malformed-row parser, CSRF rejection, route workflow, exports and separate-session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Windows/Python environment before submission.
+Executed in the prepared workspace on **2026-12-08** using `python -m pytest -q`: **11 passed**. The suite uses the project virtual environment and dependencies from `requirements.txt`. It covers a strict malformed-row parser, Vercel temporary storage settings, upload-limit messaging, CSRF rejection, route workflow, exports and separate-session isolation. The tests use generated synthetic records and do not establish clustering validity on real retail data. Re-run on the target Windows/Python environment before submission.

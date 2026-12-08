@@ -314,7 +314,7 @@ Pytest tests cover service validation, data quality, clustering invariants, rout
 | T07 | CSV exports | Current session CSVs returned | Customer, summary and quality endpoints checked | Passed in suite |
 | T08 | Separate session | No cross-session result access | Second client redirected without access to result | Passed in suite |
 
-The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **9 passed**. Dependencies were installed from the project's requirements file. It includes CSV validation, health-route, clustering, route, export, CSRF and session-isolation checks. Re-run on the target Windows environment and attach its output before final submission.
+The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **11 passed**. Dependencies were installed from the project's requirements file. It includes CSV validation, health-route, Vercel temporary-storage configuration, upload-limit messaging, clustering, route, export, CSRF and session-isolation checks. Re-run on the target Windows environment and attach its output before final submission.
 
 ## 7.3 Results and screenshots
 

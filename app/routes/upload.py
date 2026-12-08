@@ -20,7 +20,8 @@ def upload():
         return redirect(url_for('upload.upload'))
     raw = file.read(current_app.config['MAX_CONTENT_LENGTH'] + 1)
     if len(raw) > current_app.config['MAX_CONTENT_LENGTH']:
-        flash('File exceeds the 16 MB limit.', 'error')
+        limit_mb = current_app.config['MAX_CONTENT_LENGTH'] // (1024 * 1024)
+        flash(f'File exceeds the {limit_mb} MB limit.', 'error')
         return redirect(url_for('upload.upload'))
     try:
         df = read_csv_bytes(raw, current_app.config['MAX_ROWS'], current_app.config['MAX_COLUMNS'])
