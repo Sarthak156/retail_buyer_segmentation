@@ -31,7 +31,11 @@ def upload():
     folder = data_path().parent
     for name in ('results.csv','cluster_summary.csv','result.json'):
         (folder / name).unlink(missing_ok=True)
-    data_path().write_bytes(raw)
+    try:
+        data_path().write_bytes(raw)
+    except OSError:
+        flash('The workspace could not store this upload. Try a smaller CSV.', 'error')
+        return redirect(url_for('upload.upload'))
     quality = quality_report(df)
     state = {'filename': file.filename[:120], 'quality': quality, 'features': quality['numeric_candidates'], 'result_ready': False}
     save_state(state)

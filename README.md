@@ -21,7 +21,7 @@ Retail teams may have many customer records but no simple way to explore behavio
 
 Python 3.10+ · Flask · Pandas · NumPy · scikit-learn · Plotly.js charts · Jinja2 · pytest.
 
-`app/__init__.py` creates the Flask app. `routes/` handles page and form requests; `services/data_loader.py` validates and summarizes CSVs; `services/clustering.py` owns preprocessing, K-Means, diagnostics and profile evidence; `utils/session_store.py` scopes temporary files to a random browser-session workspace. Templates and CSS/JS are in `app/templates` and `app/static`. User file contents are stored under `instance/workspaces/<random-id>/` and excluded from version control. There is no database.
+`app/__init__.py` creates the Flask app. `routes/` handles page and form requests; `services/data_loader.py` validates and summarizes CSVs; `services/clustering.py` owns preprocessing, K-Means, diagnostics and profile evidence; `utils/session_store.py` scopes temporary files to a random browser-session workspace. Templates and CSS/JS are in `app/templates` and `app/static`. Locally, user files are stored under `instance/workspaces/<random-id>/`; on Vercel, they use the ephemeral `/tmp` filesystem. There is no database.
 
 ### Folder structure
 
@@ -30,8 +30,9 @@ app/              Flask factory, routes, processing services, templates, assets
 instance/         local temporary session workspaces (ignored)
 docs/             academic report, methods, algorithms, user guide, testing, viva
 sample_data/      clearly identified synthetic example CSV
- tests/            pytest checks
-app.py             local entry point
+tests/            pytest checks
+run.py            local entry point
+api/index.py      Vercel Python entry point
 requirements.txt  dependencies
 ```
 
@@ -45,16 +46,32 @@ py -3 -m venv .venv
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 $env:SECRET_KEY = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
-python app.py
+python run.py
 ```
 
-If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again. Local URL: **http://127.0.0.1:5000**. Stop with Ctrl+C. `app.py` binds to loopback for local use; for LAN access, change host to `0.0.0.0` and use a strong secret, firewall controls, and HTTPS through a proper server. Do not use Flask debug mode outside local development.
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate again. Local URL: **http://127.0.0.1:5000**. Stop with Ctrl+C. `run.py` binds to loopback for local use; for LAN access, set `FLASK_HOST=0.0.0.0`, use a strong secret, firewall controls, and HTTPS through a proper server. Do not use Flask debug mode outside local development.
 
 Run tests:
 
 ```powershell
 python -m pytest -q
 ```
+
+## Vercel deployment
+
+1. Push the repository to GitHub, GitLab, or Bitbucket.
+2. Import it in Vercel and keep the project root set to this repository.
+3. Add `SECRET_KEY` in Vercel **Project Settings → Environment Variables** with a strong, stable random value.
+4. Deploy. The API entrypoint is [`api/index.py`](api/index.py), and [`vercel.json`](vercel.json) routes requests to it.
+5. Verify `https://<your-project>.vercel.app/healthz` returns `{"status":"ok"}`.
+
+Generate a secret locally, for example:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Vercel deployments use a 4 MB upload limit and ephemeral `/tmp` workspaces. Results may disappear after a serverless cold start or between isolated instances because this project has no database or object storage. Do not treat the hosted version as durable storage or upload sensitive customer data. For persistent/multi-instance use, replace the workspace implementation with a shared object store and session/result persistence.
 
 ## CSV input
 

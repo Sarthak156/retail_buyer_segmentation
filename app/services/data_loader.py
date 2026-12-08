@@ -38,7 +38,7 @@ def read_csv_bytes(raw, max_rows=100_000, max_columns=200):
         raise DataValidationError('Every column must have a non-empty header.')
     if frame.columns.duplicated().any():
         raise DataValidationError('Column names must be unique.')
-    if frame.dropna(how='all').shape[1] == 0:
+    if frame.dropna(how='all').empty:
         raise DataValidationError('No usable columns were found.')
     return frame
 

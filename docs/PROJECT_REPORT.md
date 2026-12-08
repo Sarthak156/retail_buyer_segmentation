@@ -66,7 +66,7 @@ The project brings together data ingestion, quality checks, EDA, preprocessing, 
 
 ## 1.5 Scope
 
-The application is intended for local educational use and bounded CSVs (16 MB, 100,000 rows and 200 columns). It handles numeric K-Means features, simple median imputation, descriptive statistics and CSV exports. It does not include customer authentication, a database, production deployment controls, a PDF report, advanced categorical encodings, or causal/marketing uplift analysis.
+The application is intended for local educational use or bounded serverless demonstration deployments (16 MB locally and 4 MB on Vercel, 100,000 rows and 200 columns). It handles numeric K-Means features, simple median imputation, descriptive statistics and CSV exports. It does not include customer authentication, a database, durable serverless workspace storage, a PDF report, advanced categorical encodings, or causal/marketing uplift analysis.
 
 ## 1.6 Expected outcomes
 
@@ -285,7 +285,7 @@ CSV validation and quality reporting live in `data_loader.py`. `clustering.py` c
 
 ## 6.3 Session handling and security
 
-Each browser session receives a random workspace ID held in Flask's signed session. Uploaded bytes are stored under that ID in `instance/workspaces`; mutable per-user datasets are not module globals. Original filenames are not storage paths. A new upload deletes prior result artifacts. Configuration uses an environment-provided `SECRET_KEY` or generates a random process-local key when unset; deployments should set a strong stable secret explicitly (otherwise restarting invalidates browser sessions). The application does not implement auto-expiry, authentication, malware scanning, or production-grade deployment hardening.
+Each browser session receives a random workspace ID held in Flask's signed session. Locally, uploaded bytes are stored under that ID in `instance/workspaces`; on Vercel, the app uses an ephemeral `/tmp` directory. Mutable per-user datasets are not module globals. Original filenames are not storage paths. A new upload deletes prior result artifacts. Configuration requires an environment-provided `SECRET_KEY` on Vercel and generates a process-local key only for local/test use. The application does not implement auto-expiry, authentication, malware scanning, shared serverless persistence, or production-grade deployment hardening.
 
 ## 6.4 Dashboard and exports
 
@@ -314,7 +314,7 @@ Pytest tests cover service validation, data quality, clustering invariants, rout
 | T07 | CSV exports | Current session CSVs returned | Customer, summary and quality endpoints checked | Passed in suite |
 | T08 | Separate session | No cross-session result access | Second client redirected without access to result | Passed in suite |
 
-The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **8 passed**. Dependencies were installed from the project's requirements file. Re-run on the target Windows environment and attach its output before final submission.
+The suite was executed in the prepared workspace on 2026-12-08 with `python -m pytest -q`: **9 passed**. Dependencies were installed from the project's requirements file. It includes CSV validation, health-route, clustering, route, export, CSRF and session-isolation checks. Re-run on the target Windows environment and attach its output before final submission.
 
 ## 7.3 Results and screenshots
 

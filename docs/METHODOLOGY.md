@@ -2,7 +2,7 @@
 
 ## End-to-end flow
 
-1. **Receive CSV:** Flask accepts one `.csv` file, enforces a 16 MB request limit, and reads the file as data only. Data dimensions are limited to 100,000 rows and 200 columns. The client filename is display metadata, never a filesystem path.
+1. **Receive CSV:** Flask accepts one `.csv` file, enforces a 16 MB local request limit (4 MB on Vercel because of platform request limits), and reads the file as data only. Data dimensions are limited to 100,000 rows and 200 columns. The client filename is display metadata, never a filesystem path.
 2. **Validate schema:** Pandas parses the file, strips surrounding whitespace from headers, rejects empty data, duplicate/blank headers, and reports rows, columns, dtypes, missing counts, duplicate records and constant columns. Numeric candidates include native numeric columns and text columns that parse successfully for at least 80% of nonblank values.
 3. **Inspect:** The preview shows the first ten rows. EDA reports Pandas descriptive statistics and quality measures, sampled numeric distributions, pairwise correlations, a scatter plot for the first two numeric candidates, and IQR-based outlier counts. Original uploaded bytes remain unchanged in a workspace.
 4. **Select features and K:** The user selects at least two numeric candidate columns and enters `K` from 2 to 10. Business meanings are not inferred from mandatory named fields.

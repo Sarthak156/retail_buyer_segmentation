@@ -21,6 +21,11 @@ def test_csv_validation_and_quality():
 def test_empty_and_malformed_csv_rejection():
     with pytest.raises(DataValidationError): read_csv_bytes(b'')
     with pytest.raises(DataValidationError): read_csv_bytes(b'a,b\n1,2,3\n')
+    with pytest.raises(DataValidationError): read_csv_bytes(b'a,b\n,\n')
+
+def test_health_route(client):
+    assert client.get('/healthz').status_code == 200
+    assert client.get('/healthz').get_json() == {'status': 'ok'}
 
 def test_constant_and_categorical_detection():
     q=quality_report(pd.DataFrame({'constant':[1,1,1], 'kind':['a','b','c'], 'numtext':['1','2','3']}))

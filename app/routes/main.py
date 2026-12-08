@@ -8,3 +8,8 @@ def index():
 @main_bp.get('/about')
 def about():
     return render_template('about.html')
+
+
+@main_bp.get('/healthz')
+def healthz():
+    return {'status': 'ok'}, 200

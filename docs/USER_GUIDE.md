@@ -9,7 +9,7 @@ py -3 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 $env:SECRET_KEY = [guid]::NewGuid().ToString() + [guid]::NewGuid().ToString()
-python app.py
+python run.py
 ```
 
 Visit http://127.0.0.1:5000. Keep the terminal open; Ctrl+C stops the server.
@@ -35,3 +35,7 @@ The record table can be filtered by cluster. The screen shows at most 500 rows f
 ## Privacy and cleanup
 
 Data is held in a session-specific subdirectory of `instance/workspaces` and is not exposed through a public download URL without a matching session. The app is intended for local learning and does not include authentication, automated expiry or production hosting controls. Avoid sensitive or identifiable customer data. Stop the application and remove `instance/workspaces/` when finished.
+
+## Vercel deployment
+
+Add `SECRET_KEY` to the Vercel project environment variables, then deploy from the repository root. The app exposes `/healthz` for a basic deployment check. Vercel uploads are limited to 4 MB and workspace files are stored in ephemeral `/tmp` storage, so results are not durable across cold starts or isolated instances. Use shared object/database storage before storing real or sensitive customer datasets online.

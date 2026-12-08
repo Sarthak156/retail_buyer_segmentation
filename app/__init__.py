@@ -1,5 +1,6 @@
 import os
 import secrets
+import tempfile
 from flask import Flask, session
 from app.routes.main import main_bp
 from app.routes.upload import upload_bp
@@ -9,12 +10,25 @@ from app.routes.exports import exports_bp
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
+    is_vercel = bool(os.environ.get('VERCEL'))
+    upload_limit = 4 * 1024 * 1024 if is_vercel else 16 * 1024 * 1024
+    secret_key = os.environ.get('SECRET_KEY')
+    if is_vercel and not secret_key and not test_config:
+        raise RuntimeError(
+            'SECRET_KEY is required when deploying to Vercel. '
+            'Add it to the Vercel project environment variables.'
+        )
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get('SECRET_KEY') or secrets.token_hex(32),
-        MAX_CONTENT_LENGTH=16 * 1024 * 1024,
+        SECRET_KEY=secret_key or secrets.token_hex(32),
+        MAX_CONTENT_LENGTH=upload_limit,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        UPLOAD_FOLDER=os.path.join(app.instance_path, 'workspaces'),
+        SESSION_COOKIE_SECURE=is_vercel,
+        UPLOAD_FOLDER=(
+            os.path.join(tempfile.gettempdir(), 'retail-buyer-segmentation', 'workspaces')
+            if is_vercel
+            else os.path.join(app.instance_path, 'workspaces')
+        ),
         MAX_ROWS=100_000,
         MAX_COLUMNS=200,
     )
